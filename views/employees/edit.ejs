@@ -1,0 +1,4 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-title-row compact"><div><a class="back-link" href="/employees/<%= employee._id %>">← Back to profile</a><h1>Edit team member</h1><p class="intro">Keep this profile fresh and up to date.</p></div></section>
+<section class="card form-card"><%- include('_form', { action: `/employees/${employee._id}/update`, employee, departments, errors, submitLabel: 'Save changes' }) %></section>
+<%- include('../partials/footer') %>

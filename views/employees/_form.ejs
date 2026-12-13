@@ -1,0 +1,19 @@
+<% const fieldError = (key) => errors && errors[key] ? errors[key].message : ''; %>
+<% if (Object.keys(errors || {}).length) { %><div class="form-alert" role="alert">Please check the highlighted information and try again.</div><% } %>
+<form action="<%= action %>" method="post" class="employee-form">
+  <div class="form-section-title"><span>01</span><div><h2>About your team member</h2><p>The essentials for their cafe profile.</p></div></div>
+  <div class="form-grid">
+    <label>Employee ID <span class="required">*</span><input name="employeeId" value="<%= employee.employeeId || '' %>" placeholder="MC-001" required maxlength="20"><% if (fieldError('employeeId')) { %><small class="field-error"><%= fieldError('employeeId') %></small><% } %></label>
+    <label>Full name <span class="required">*</span><input name="name" value="<%= employee.name || '' %>" placeholder="e.g. Hana Mori" required maxlength="80"><% if (fieldError('name')) { %><small class="field-error"><%= fieldError('name') %></small><% } %></label>
+    <label>Job title <span class="required">*</span><input name="jobTitle" value="<%= employee.jobTitle || '' %>" placeholder="e.g. Lead Barista" required maxlength="60"><% if (fieldError('jobTitle')) { %><small class="field-error"><%= fieldError('jobTitle') %></small><% } %></label>
+    <label>Department <span class="required">*</span><select name="department" required><option value="">Choose a department</option><% departments.forEach((department) => { %><option value="<%= department._id %>" <%= employee.department && employee.department.toString() === department._id.toString() ? 'selected' : '' %>><%= department.name %></option><% }) %></select><% if (fieldError('department')) { %><small class="field-error"><%= fieldError('department') %></small><% } %></label>
+    <label>Employment status <span class="required">*</span><select name="status" required><% ['Active', 'On leave', 'Inactive'].forEach((status) => { %><option value="<%= status %>" <%= (employee.status || 'Active') === status ? 'selected' : '' %>><%= status %></option><% }) %></select><% if (fieldError('status')) { %><small class="field-error"><%= fieldError('status') %></small><% } %></label>
+    <label>Start date <span class="required">*</span><input type="date" name="startDate" value="<%= employee.startDate || '' %>" required><% if (fieldError('startDate')) { %><small class="field-error"><%= fieldError('startDate') %></small><% } %></label>
+  </div>
+  <div class="form-section-title contact-title"><span>02</span><div><h2>Contact details</h2><p>Encrypted at rest to keep personal information private.</p></div></div>
+  <div class="form-grid">
+    <label>Email address <span class="required">*</span><input type="email" name="email" value="<%= employee.email || '' %>" placeholder="hana@example.test" required maxlength="120"><% if (fieldError('email')) { %><small class="field-error"><%= fieldError('email') %></small><% } %></label>
+    <label>Phone number <span class="required">*</span><input type="tel" name="phone" value="<%= employee.phone || '' %>" placeholder="+1 555 0100" required maxlength="30"><% if (fieldError('phone')) { %><small class="field-error"><%= fieldError('phone') %></small><% } %></label>
+  </div>
+  <div class="form-actions"><a class="button button-quiet" href="/employees">Cancel</a><button class="button button-primary" type="submit"><%= submitLabel %></button></div>
+</form>

@@ -1,0 +1,21 @@
+<%- include('../partials/header', { title }) %>
+<section class="profile-heading">
+  <div><a class="back-link" href="/employees">← Back to the team</a><div class="profile-name-row"><span class="profile-avatar"><%= employee.name.slice(0, 1).toUpperCase() %></span><div><span class="eyebrow accent">A FRIEND OF THE CAFE</span><h1><%= employee.name %></h1><p class="intro"><%= employee.jobTitle %> · <%= employee.department ? employee.department.name : 'Unassigned' %></p></div></div></div>
+  <div class="profile-actions"><a class="button button-soft" href="/employees/<%= employee._id %>/edit">Edit profile</a><% if (currentUser.role === 'admin') { %><form action="/employees/<%= employee._id %>/delete" method="post" onsubmit="return confirm('Remove this team member record? This cannot be undone.');"><button class="button button-danger" type="submit">Remove</button></form><% } %></div>
+</section>
+<section class="profile-grid">
+  <article class="card profile-card"><span class="eyebrow">TEAM PROFILE</span><h2>The little details</h2>
+    <dl class="detail-list">
+      <div><dt>Employee ID</dt><dd class="id-code"><%= employee.employeeId %></dd></div>
+      <div><dt>Department</dt><dd><%= employee.department ? employee.department.name : 'Unassigned' %></dd></div>
+      <div><dt>Department notes</dt><dd><%= employee.department && employee.department.description ? employee.department.description : 'Here to make every shift a little brighter.' %></dd></div>
+      <div><dt>Employment status</dt><dd><span class="status-pill <%= employee.status.toLowerCase().replace(' ', '-') %>"><%= employee.status %></span></dd></div>
+      <div><dt>With us since</dt><dd><%= employee.startDate.toLocaleDateString('en', { month: 'long', day: 'numeric', year: 'numeric' }) %></dd></div>
+    </dl>
+  </article>
+  <article class="card profile-card contact-card"><span class="eyebrow">SAY HELLO</span><h2>Contact details</h2><p class="muted-copy">Private details are encrypted in the database with AES-256-GCM.</p>
+    <dl class="detail-list"><div><dt>Email</dt><dd><a href="mailto:<%= employee.email %>"><%= employee.email %></a></dd></div><div><dt>Phone</dt><dd><a href="tel:<%= employee.phone %>"><%= employee.phone %></a></dd></div></dl>
+    <div class="contact-flower">✿</div>
+  </article>
+</section>
+<%- include('../partials/footer') %>

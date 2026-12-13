@@ -1,0 +1,3 @@
+<%- include('partials/header', { title: error.status || 'Something went wrong' }) %>
+<section class="empty-state error-state"><span class="empty-icon">☕</span><span class="eyebrow accent">A LITTLE PAUSE</span><h1><%= message %></h1><p>We couldn't complete that request. Please try again or head back to your overview.</p><a class="button button-primary" href="<%= currentUser ? '/dashboard' : '/login' %>">Go back</a><% if (error.stack && process.env.NODE_ENV !== 'production') { %><pre class="error-stack"><%= error.stack %></pre><% } %></section>
+<%- include('partials/footer') %>
