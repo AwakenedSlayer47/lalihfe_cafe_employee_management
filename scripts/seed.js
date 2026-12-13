@@ -42,7 +42,7 @@ async function seed() {
   const records = [
     { employeeId: 'MC-001', name: 'Julius Asar', jobTitle: 'Lead Barista', department: departments[0], status: 'Active', email: 'ferd@example.test', phone: '+1 555 0101', startDate: '2025-03-12' },
     { employeeId: 'MC-002', name: 'Adolf Addidas', jobTitle: 'Cafe Cook', department: departments[1], status: 'Active', email: 'adol@example.test', phone: '+1 555 0102', startDate: '2025-05-04' },
-    { employeeId: 'MC-003', name: 'Napoleon Bonakid', jobTitle: 'Guest Experience Associate', department: departments[2], status: 'On leave', email: 'napo@example.test', phone: '+1 555 0103', startDate: '2025-07-19' },
+    { employeeId: 'MC-003', name: 'Napoleon Bonakid', jobTitle: 'Junior Barista', department: departments[2], status: 'On leave', email: 'napo@example.test', phone: '+1 555 0103', startDate: '2025-07-19' },
     { employeeId: 'MC-004', name: 'Joseph Joestar', jobTitle: 'Manager', department: departments[1], status: 'Active', email: 'jose@example.test', phone: '+1 555 0104', startDate: '2026-12-14' },
   ];
 
