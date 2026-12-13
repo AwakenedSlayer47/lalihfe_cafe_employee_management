@@ -1,5 +1,10 @@
 const express = require('express');
 const Attendance = require('../models/attendance');
+const {
+  formatDuration,
+  formatDurationMinutes,
+  minutesWorkedOnDay,
+} = require('../services/attendanceTime');
 const { requireLogin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -24,6 +29,7 @@ router.get('/', async (req, res, next) => {
     const isAdmin = req.currentUser.role === 'admin';
     const employee = req.currentUser.employee || null;
     const filter = isAdmin ? {} : employee ? { employee: employee._id } : { employee: null };
+    const timeZone = process.env.TZ || Intl.DateTimeFormat().resolvedOptions().timeZone;
     const [records, openShift] = await Promise.all([
       Attendance.find(filter)
         .populate({
@@ -35,6 +41,7 @@ router.get('/', async (req, res, next) => {
         .limit(isAdmin ? 100 : 30),
       employee ? Attendance.findOne({ employee: employee._id, clockOut: null }) : null,
     ]);
+    const now = new Date();
 
     res.render('attendance/index', {
       title: 'Time & attendance',
@@ -42,6 +49,11 @@ router.get('/', async (req, res, next) => {
       employee,
       openShift,
       isAdmin,
+      formatDuration,
+      formatDurationMinutes,
+      dailyTotalMinutes: employee ? minutesWorkedOnDay(records, now, timeZone) : 0,
+      timeZone,
+      today: now,
     });
   } catch (error) {
     next(error);

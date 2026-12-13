@@ -311,6 +311,11 @@ tbody tr:hover { background: #fcfdf9; }
 .clock-panel-copy .button { margin-top: 16px; }
 .clock-symbol { color: #dcece0; font-size: 100px; line-height: 1; }
 .attendance-history-heading { margin-top: 4px; }
+.daily-total-divider { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -2px 0 15px; padding: 14px 18px; border: 1px solid #dfece4; border-radius: 10px; background: #f2f8f2; }
+.daily-total-divider > div { display: grid; gap: 4px; }
+.daily-total-divider .eyebrow { color: #788f82; font-size: 8px; }
+.daily-total-divider strong { color: var(--teal-950); font: 600 22px/1.1 'Playfair Display', Georgia, serif; }
+.daily-total-divider p { margin: 0; color: #85938a; font-size: 10px; text-align: right; }
 .attendance-card { overflow: hidden; }
 .records-caption { margin: 0; padding: 12px 18px; color: #89968f; border-top: 1px solid #f0f1eb; font-size: 10px; }
 .credential-alert { margin-bottom: 23px; padding: 21px 23px; border: 1px solid #d5e9d8; border-radius: 12px; background: #f0f8ef; box-shadow: var(--shadow); }
@@ -329,5 +334,7 @@ tbody tr:hover { background: #fcfdf9; }
   .clock-card, .clock-panel { align-items: flex-start; flex-direction: column; margin-bottom: 25px; padding: 18px; }
   .clock-card .button { width: 100%; }
   .clock-symbol { position: absolute; right: 27px; align-self: flex-end; opacity: .55; font-size: 65px; }
+  .daily-total-divider { align-items: flex-start; flex-direction: column; }
+  .daily-total-divider p { text-align: left; }
   .credential-alert { padding: 17px; }
 }

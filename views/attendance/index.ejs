@@ -15,7 +15,7 @@
             <td><%= record.employee && record.employee.department ? record.employee.department.name : '—' %></td>
             <td><%= record.clockIn.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
             <td><% if (record.clockOut) { %><%= record.clockOut.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) %><% } else { %><span class="status-pill active">On shift</span><% } %></td>
-            <td><%= record.clockOut ? `${((record.clockOut - record.clockIn) / 3600000).toFixed(2)} hrs` : 'In progress' %></td>
+            <td><%= record.clockOut ? formatDuration(record.clockIn, record.clockOut) : 'In progress' %></td>
           </tr>
         <% }) %></tbody>
       </table></div>
@@ -42,13 +42,17 @@
     </div>
     <div class="clock-symbol" aria-hidden="true">◷</div>
   </section>
+  <section class="daily-total-divider" aria-label="Today's shift total">
+    <div><span class="eyebrow">TODAY'S SHIFT TOTAL Â· <%= today.toLocaleDateString('en', { dateStyle: 'medium', timeZone }) %></span><strong><%= formatDurationMinutes(dailyTotalMinutes) %></strong></div>
+    <p>Time worked today, including any open shift. Times use the cafe timezone.</p>
+  </section>
   <section class="section-heading attendance-history-heading"><div><span class="eyebrow">YOUR RECENT SHIFTS</span><h2>Attendance history</h2></div></section>
   <section class="card attendance-card">
     <% if (records.length) { %>
       <div class="table-wrap"><table>
         <thead><tr><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>SHIFT LENGTH</th></tr></thead>
         <tbody><% records.forEach((record) => { %>
-          <tr><td><%= record.clockIn.toLocaleDateString('en', { dateStyle: 'medium' }) %></td><td><%= record.clockIn.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' }) %></td><td><% if (record.clockOut) { %><%= record.clockOut.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' }) %><% } else { %><span class="status-pill active">On shift</span><% } %></td><td><%= record.clockOut ? `${((record.clockOut - record.clockIn) / 3600000).toFixed(2)} hrs` : 'In progress' %></td></tr>
+          <tr><td><%= record.clockIn.toLocaleDateString('en', { dateStyle: 'medium', timeZone }) %></td><td><%= record.clockIn.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', timeZone }) %></td><td><% if (record.clockOut) { %><%= record.clockOut.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', timeZone }) %><% } else { %><span class="status-pill active">On shift</span><% } %></td><td><%= record.clockOut ? formatDuration(record.clockIn, record.clockOut) : 'In progress' %></td></tr>
         <% }) %></tbody>
       </table></div>
     <% } else { %><div class="empty-state"><span class="empty-icon">◷</span><h3>Your attendance history will show up here</h3><p>Clock in to start your first recorded shift.</p></div><% } %>

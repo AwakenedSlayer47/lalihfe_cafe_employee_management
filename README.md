@@ -9,7 +9,7 @@ A cozy, teal-themed employee and personnel records app for a fictional cafe. Thi
 - Employee CRUD with server-side validation, duplicate-ID checks, confirmation before deletion, and clear feedback.
 - Employee IDs are generated from existing records in the `MC-001` sequence. A linked Staff account is created automatically for each new employee; its username is the employee ID.
 - A generated temporary password uses the employee's first four letters and numeric ID suffix (for example, `kuku004`). The Admin sees it once, and the Staff member must change it at first sign-in.
-- Staff can clock in and out while their employee profile is Active. Each account can have only one open shift; Admins can review recent attendance and shift durations.
+- Staff can clock in and out while their employee profile is Active. Each account can have only one open shift; Admins can review recent attendance and shift durations. Shift lengths use hours/minutes, and Staff see today's total above their attendance history using the configured `TZ` (Asia/Manila on Render).
 - Staff can change their own username from **My account**. Employee IDs are shown to Admins but hidden from Staff in team lists, profiles, edit forms, and search results.
 - Admins see each account's linked employee name and username on the **Staff accounts** page.
 - Search by employee name, ID, or job title; department and employment-status filters; dashboard counts.
