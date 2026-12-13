@@ -16,11 +16,22 @@ const userAccountSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+      required: true,
+    },
     role: {
       type: String,
       enum: ['admin', 'staff'],
       default: 'staff',
       required: true,
+    },
+    employee: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Employee',
+      unique: true,
+      sparse: true,
     },
   },
   { timestamps: true }

@@ -9,4 +9,10 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { requireLogin, requireAdmin };
+function requireStaff(req, res, next) {
+  if (!req.currentUser) return res.redirect('/login');
+  if (req.currentUser.role !== 'staff') return res.redirect('/unauthorized');
+  next();
+}
+
+module.exports = { requireLogin, requireAdmin, requireStaff };

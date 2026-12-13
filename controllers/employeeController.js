@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const Employee = require('../models/employee');
 const Department = require('../models/department');
+const UserAccount = require('../models/userAccount');
 const { encrypt, decrypt } = require('../services/encryption');
+const { nextEmployeeIdFrom, temporaryPassword: createTemporaryPassword } = require('../services/employeeIdentity');
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -38,8 +40,24 @@ function toEmployeeView(employee) {
   return { ...record, email: contact.email, phone: contact.phone };
 }
 
+async function nextAvailableEmployeeId() {
+  const employeeIds = await Employee.distinct('employeeId');
+  let employeeId = nextEmployeeIdFrom(employeeIds);
+  while (await UserAccount.exists({ username: employeeId.toLowerCase() })) {
+    employeeIds.push(employeeId);
+    employeeId = nextEmployeeIdFrom(employeeIds);
+  }
+  return employeeId;
+}
+
 async function renderForm(res, view, formData, errors, statusCode) {
-  const departments = await Department.find().sort({ name: 1 });
+  const [departments, employeeId] = await Promise.all([
+    Department.find().sort({ name: 1 }),
+    view === 'employees/create' ? nextAvailableEmployeeId() : Promise.resolve(null),
+  ]);
+  if (view === 'employees/create') {
+    formData.employeeId = employeeId;
+  }
   return res.status(statusCode || 200).render(view, {
     title: view === 'employees/edit' ? 'Edit team member' : 'Add team member',
     employee: formData,
@@ -56,7 +74,9 @@ module.exports.index = async function index(req, res, next) {
     const filter = {};
     if (search) {
       const regex = new RegExp(escapeRegex(search), 'i');
-      filter.$or = [{ employeeId: regex }, { name: regex }, { jobTitle: regex }];
+      filter.$or = req.currentUser.role === 'admin'
+        ? [{ employeeId: regex }, { name: regex }, { jobTitle: regex }]
+        : [{ name: regex }, { jobTitle: regex }];
     }
     if (['Active', 'On leave', 'Inactive'].includes(status)) filter.status = status;
     if (department && mongoose.isValidObjectId(department)) filter.department = department;
@@ -91,6 +111,7 @@ module.exports.create = async function create(req, res, next) {
     return renderForm(res, 'employees/create', formData, invalidContact, 400).catch(next);
   }
   try {
+    formData.employeeId = await nextAvailableEmployeeId();
     const employee = new Employee({
       employeeId: formData.employeeId,
       name: formData.name,
@@ -101,12 +122,39 @@ module.exports.create = async function create(req, res, next) {
       contactEncrypted: encrypt(JSON.stringify({ email: formData.email, phone: formData.phone })),
     });
     await employee.save();
-    res.redirect('/employees?notice=Team%20member%20added%20successfully.');
+
+    const temporaryPassword = createTemporaryPassword(employee.name, employee.employeeId);
+    const staffAccount = new UserAccount({
+      username: employee.employeeId.toLowerCase(),
+      password: await UserAccount.hashPassword(temporaryPassword),
+      role: 'staff',
+      employee: employee._id,
+      mustChangePassword: true,
+    });
+
+    try {
+      await staffAccount.save();
+    } catch (accountError) {
+      await Employee.findByIdAndDelete(employee._id);
+      if (accountError.name === 'ValidationError' || accountError.code === 11000) {
+        const errors = accountError.errors || {};
+        errors.employeeId = { message: 'This generated ID is already in use. Please submit again to retry.' };
+        return renderForm(res, 'employees/create', formData, errors, 400).catch(next);
+      }
+      return next(accountError);
+    }
+
+    req.session.staffCredentials = {
+      username: staffAccount.username,
+      passwordEncrypted: encrypt(temporaryPassword),
+      employeeName: employee.name,
+    };
+    res.redirect(`/employees/${employee._id}?notice=Team%20member%20and%20Staff%20account%20created.`);
   } catch (error) {
     if (error.name === 'ValidationError' || error.code === 11000) {
       const errors = error.errors || {};
       if (error.code === 11000) {
-        errors.employeeId = { message: 'That employee ID is already in use.' };
+        errors.employeeId = { message: 'The generated ID was just claimed. Please submit again to retry.' };
       }
       return renderForm(res, 'employees/create', formData, errors, 400).catch(next);
     }
@@ -152,7 +200,6 @@ module.exports.update = async function update(req, res, next) {
     const employee = await Employee.findById(req.params.id).select('+contactEncrypted');
     if (!employee) return next();
     Object.assign(employee, {
-      employeeId: formData.employeeId,
       name: formData.name,
       jobTitle: formData.jobTitle,
       department: formData.department,
@@ -179,6 +226,7 @@ module.exports.remove = async function remove(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.id)) return next();
     const employee = await Employee.findByIdAndDelete(req.params.id);
     if (!employee) return next();
+    await UserAccount.deleteOne({ employee: employee._id });
     res.redirect('/employees?notice=Team%20member%20record%20removed.');
   } catch (error) {
     next(error);

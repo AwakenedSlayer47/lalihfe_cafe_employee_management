@@ -6,6 +6,7 @@ const Employee = require('../models/employee');
 const Department = require('../models/department');
 const UserAccount = require('../models/userAccount');
 const { encrypt } = require('../services/encryption');
+const { temporaryPassword } = require('../services/employeeIdentity');
 
 async function seed() {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/miku_cafe_people';
@@ -38,24 +39,66 @@ async function seed() {
     console.log(`Admin account "${adminUsername}" already exists; left unchanged.`);
   }
 
-  if (await Employee.countDocuments() === 0) {
-    const records = [
-      { employeeId: 'MC-001', name: 'Qucy Kawa', jobTitle: 'Lead Barista', department: departments[0], status: 'Active', email: 'ququ@example.test', phone: '+1 555 0101', startDate: '2025-03-12' },
-      { employeeId: 'MC-002', name: 'Tuey Lee', jobTitle: 'Cafe Cook', department: departments[1], status: 'Active', email: 'tutu@example.test', phone: '+1 555 0102', startDate: '2025-05-04' },
-      { employeeId: 'MC-003', name: 'Riri Zardon', jobTitle: 'Guest Experience Associate', department: departments[2], status: 'On leave', email: 'riri@example.test', phone: '+1 555 0103', startDate: '2025-07-19' },
-    ];
-    await Employee.insertMany(records.map((record) => ({
-      employeeId: record.employeeId,
-      name: record.name,
-      jobTitle: record.jobTitle,
-      department: record.department._id,
-      status: record.status,
-      startDate: record.startDate,
-      contactEncrypted: encrypt(JSON.stringify({ email: record.email, phone: record.phone })),
-    })));
-    console.log('Added three fictional cafe team members.');
+  const records = [
+    { employeeId: 'MC-001', name: 'Qucy Kawa', jobTitle: 'Lead Barista', department: departments[0], status: 'Active', email: 'qucy@example.test', phone: '+1 555 0101', startDate: '2025-03-12' },
+    { employeeId: 'MC-002', name: 'Tuey Lee', jobTitle: 'Cafe Cook', department: departments[1], status: 'Active', email: 'tuey@example.test', phone: '+1 555 0102', startDate: '2025-05-04' },
+    { employeeId: 'MC-003', name: 'Riri Zardon', jobTitle: 'Guest Experience Associate', department: departments[2], status: 'On leave', email: 'riri@example.test', phone: '+1 555 0103', startDate: '2025-07-19' },
+    { employeeId: 'MC-004', name: 'Kuku Paduro', jobTitle: 'Intern', department: departments[1], status: 'Active', email: 'kuku@example.test', phone: '+1 555 0104', startDate: '2026-12-14' },
+  ];
+
+  const temporaryLogins = [];
+  for (const record of records) {
+    const employee = await Employee.findOneAndUpdate(
+      { employeeId: record.employeeId },
+      {
+        $setOnInsert: {
+          employeeId: record.employeeId,
+          name: record.name,
+          jobTitle: record.jobTitle,
+          department: record.department._id,
+          status: record.status,
+          startDate: record.startDate,
+          contactEncrypted: encrypt(JSON.stringify({ email: record.email, phone: record.phone })),
+        },
+      },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+    );
+
+    const linkedAccount = await UserAccount.findOne({ employee: employee._id });
+    if (linkedAccount) {
+      if (linkedAccount.role !== 'staff') {
+        throw new Error(`Employee ${employee.employeeId} is linked to a non-Staff account.`);
+      }
+      continue;
+    }
+
+    const username = employee.employeeId.toLowerCase();
+    const existingAccount = await UserAccount.findOne({ username });
+    if (existingAccount) {
+      if (existingAccount.role !== 'staff' || existingAccount.employee) {
+        throw new Error(`Cannot link ${username}: that username belongs to a different account.`);
+      }
+      existingAccount.employee = employee._id;
+      await existingAccount.save();
+      console.log(`Linked existing Staff account "${username}" to ${employee.employeeId}.`);
+      continue;
+    }
+
+    const password = temporaryPassword(employee.name, employee.employeeId);
+    await UserAccount.create({
+      username,
+      password: await UserAccount.hashPassword(password),
+      role: 'staff',
+      employee: employee._id,
+      mustChangePassword: true,
+    });
+    temporaryLogins.push(`${username} / ${password}`);
+  }
+
+  if (temporaryLogins.length) {
+    console.log(`New sample Staff temporary logins (change password at first sign-in): ${temporaryLogins.join('; ')}`);
   } else {
-    console.log('Employee records already exist; sample records were not added.');
+    console.log('All sample employee records and their Staff accounts already exist; existing data was left unchanged.');
   }
 }
 

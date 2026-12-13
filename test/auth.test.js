@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { requireAdmin } = require('../middleware/auth');
+const { requireAdmin, requireStaff } = require('../middleware/auth');
 
 function responseStub() {
   return {
@@ -27,5 +27,15 @@ test('admin middleware denies Staff and permits Admin', () => {
 
   let continued = false;
   requireAdmin({ currentUser: { role: 'admin' } }, responseStub(), () => { continued = true; });
+  assert.equal(continued, true);
+});
+
+test('staff middleware denies Admin and permits Staff', () => {
+  const adminResponse = responseStub();
+  requireStaff({ currentUser: { role: 'admin' } }, adminResponse, () => assert.fail('Admin must not continue'));
+  assert.equal(adminResponse.location, '/unauthorized');
+
+  let continued = false;
+  requireStaff({ currentUser: { role: 'staff' } }, responseStub(), () => { continued = true; });
   assert.equal(continued, true);
 });

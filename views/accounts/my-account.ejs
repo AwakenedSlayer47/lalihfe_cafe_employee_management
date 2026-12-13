@@ -1,0 +1,18 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-title-row">
+  <div><span class="eyebrow accent">YOUR CAFE LOGIN</span><h1>My account</h1><p class="intro">Choose the username you want to use when you sign in.</p></div>
+</section>
+<section class="card username-card">
+  <span class="eyebrow">ACCOUNT DETAILS</span>
+  <h2>Update your username</h2>
+  <p class="muted-copy">Your employee profile and attendance history stay connected when your username changes.</p>
+  <% if (error) { %><div class="form-alert" role="alert"><%= error %></div><% } %>
+  <form action="/my-account/username" method="post" class="stack-form username-form">
+    <label>Username
+      <input name="username" value="<%= username %>" minlength="3" maxlength="40" required autocomplete="username">
+      <small>Usernames are saved in lowercase and must be 3–40 characters.</small>
+    </label>
+    <button class="button button-primary" type="submit">Save username</button>
+  </form>
+</section>
+<%- include('../partials/footer') %>

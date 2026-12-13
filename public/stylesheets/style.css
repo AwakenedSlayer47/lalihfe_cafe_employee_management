@@ -189,6 +189,9 @@ tbody tr:hover { background: #fcfdf9; }
 .stack-form input, .stack-form select { width: 100%; }
 .stack-form label small { color: #919b94; font-size: 10px; font-weight: 400; }
 .full-button { width: 100%; margin-top: 3px; }
+.username-card { max-width: 620px; padding: 24px; }
+.username-card h2 { margin: 7px 0 8px; }
+.username-card .muted-copy { margin-bottom: 18px; }
 
 .auth-page { min-height: 100vh; background: var(--paper); }
 .auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, .95fr) 1.05fr; }
@@ -297,4 +300,34 @@ tbody tr:hover { background: #fcfdf9; }
   .saucer { bottom: 14px; width: 42px; }
   .stat-card { padding: 12px 9px; }
   .stat-card small { font-size: 8px; }
+}
+
+.clock-card, .clock-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 34px; padding: 22px 25px; }
+.clock-card h2, .clock-panel h2 { margin: 5px 0 5px; }
+.clock-card .muted-copy, .clock-panel .muted-copy { margin-bottom: 0; }
+.clock-card .button { flex: 0 0 auto; }
+.clock-panel { position: relative; min-height: 180px; margin-bottom: 36px; border-color: #e4eee5; background: linear-gradient(110deg, #fffefa 60%, #eef6ed); }
+.clock-panel-copy { position: relative; z-index: 1; }
+.clock-panel-copy .button { margin-top: 16px; }
+.clock-symbol { color: #dcece0; font-size: 100px; line-height: 1; }
+.attendance-history-heading { margin-top: 4px; }
+.attendance-card { overflow: hidden; }
+.records-caption { margin: 0; padding: 12px 18px; color: #89968f; border-top: 1px solid #f0f1eb; font-size: 10px; }
+.credential-alert { margin-bottom: 23px; padding: 21px 23px; border: 1px solid #d5e9d8; border-radius: 12px; background: #f0f8ef; box-shadow: var(--shadow); }
+.credential-alert .eyebrow { color: #397b63; }
+.credential-alert h2 { margin: 7px 0; color: #234b3e; }
+.credential-alert p { margin-bottom: 14px; color: #61796a; font-size: 12px; }
+.credential-alert dl { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.credential-alert dl > div { display: grid; gap: 3px; }
+.credential-alert dt { color: #799081; font-size: 10px; }
+.credential-alert dd { margin: 0; color: #244a3e; font-weight: 600; }
+.credential-alert code { padding: 4px 7px; border-radius: 4px; background: #e0eee0; font-size: 12px; }
+.logout-form { margin-top: 20px; text-align: center; }
+.employee-form input[readonly] { color: #567168; background: #f3f7f2; cursor: default; }
+.employee-form label > small:not(.field-error) { margin-top: -3px; color: #929d95; font-size: 10px; font-weight: 400; }
+@media (max-width: 720px) {
+  .clock-card, .clock-panel { align-items: flex-start; flex-direction: column; margin-bottom: 25px; padding: 18px; }
+  .clock-card .button { width: 100%; }
+  .clock-symbol { position: absolute; right: 27px; align-self: flex-end; opacity: .55; font-size: 65px; }
+  .credential-alert { padding: 17px; }
 }

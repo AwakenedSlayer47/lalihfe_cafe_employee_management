@@ -15,6 +15,21 @@
   <article class="stat-card"><span class="stat-icon cream">✿</span><span class="stat-label">ACTIVE TODAY</span><strong><%= activeCount %></strong><small>ready for their next shift</small></article>
   <article class="stat-card"><span class="stat-icon peach">⌂</span><span class="stat-label">CAFE DEPARTMENTS</span><strong><%= departmentCount %></strong><small>teams working together</small></article>
 </section>
+<% if (currentUser.role === 'admin') { %>
+<section class="card clock-card">
+  <div><span class="eyebrow">KEEP THE CAFE IN RHYTHM</span><h2>Today's attendance</h2><p class="muted-copy"><%= openShiftCount %> team member<%= openShiftCount === 1 ? '' : 's' %> currently on shift.</p></div>
+  <a class="button button-soft" href="/attendance">View time records <span>→</span></a>
+</section>
+<% } else if (currentUser.employee) { %>
+<section class="card clock-card">
+  <div><span class="eyebrow">YOUR SHIFT</span><h2><%= currentUser.employee.name %></h2><p class="muted-copy"><%= openShift ? `Clocked in at ${openShift.clockIn.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' })}` : 'Ready when you are. Remember to clock in for your shift.' %></p></div>
+  <% if (currentUser.employee.status === 'Active' || openShift) { %>
+    <form action="/attendance/<%= openShift ? 'clock-out' : 'clock-in' %>" method="post"><button class="button <%= openShift ? 'button-danger' : 'button-primary' %>" type="submit"><%= openShift ? 'Clock out' : 'Clock in' %></button></form>
+  <% } else { %><span class="status-pill inactive">Clocking disabled · <%= currentUser.employee.status %></span><% } %>
+</section>
+<% } else if (currentUser.role === 'staff') { %>
+<section class="card clock-card"><div><span class="eyebrow">YOUR SHIFT</span><h2>Attendance not linked</h2><p class="muted-copy">This Staff login is not linked to an employee record. Ask an Admin to create your team profile and account.</p></div></section>
+<% } %>
 <section class="section-heading">
   <div><span class="eyebrow">THE PEOPLE BEHIND THE POUR</span><h2>Recently added</h2></div>
   <a class="text-link" href="/employees">Meet the whole team <span>→</span></a>
@@ -28,7 +43,7 @@
       <% }) %></tbody>
     </table></div>
   <% } else { %>
-    <div class="empty-state"><span class="empty-icon">☕</span><h3>Your team story starts here</h3><p>Add your first fictional team member to get started.</p><a class="button button-primary" href="/employees/new">Add a team member</a></div>
+    <div class="empty-state"><span class="empty-icon">☕</span><h3>Your team story starts here</h3><p>Add your first fictional team member to get started.</p><% if (currentUser.role === 'admin') { %><a class="button button-primary" href="/employees/new">Add a team member</a><% } %></div>
   <% } %>
 </section>
 <%- include('partials/footer') %>

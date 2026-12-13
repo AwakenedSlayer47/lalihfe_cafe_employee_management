@@ -6,8 +6,8 @@ const router = express.Router();
 
 router.use(requireLogin);
 router.get('/', controller.index);
-router.get('/new', controller.createForm);
-router.post('/', controller.create);
+router.get('/new', requireAdmin, controller.createForm);
+router.post('/', requireAdmin, controller.create);
 router.get('/:id/edit', controller.editForm);
 router.post('/:id/update', controller.update);
 router.post('/:id/delete', requireAdmin, controller.remove);

@@ -1,0 +1,59 @@
+<%- include('../partials/header', { title }) %>
+<section class="page-title-row">
+  <div><span class="eyebrow accent">EVERY SHIFT, ACCOUNTED FOR</span><h1>Time &amp; attendance</h1><p class="intro"><%= isAdmin ? 'A clear view of your cafe team’s recent shifts.' : 'Keep track of your time at the cafe.' %></p></div>
+</section>
+
+<% if (isAdmin) { %>
+  <section class="card attendance-card">
+    <% if (records.length) { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>TEAM MEMBER</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th><th>TIME IN</th><th>TIME OUT</th><th>SHIFT LENGTH</th></tr></thead>
+        <tbody><% records.forEach((record) => { %>
+          <tr>
+            <td><span class="person-name"><span class="person-avatar"><%= record.employee ? record.employee.name.slice(0, 1).toUpperCase() : '?' %></span><%= record.employee ? record.employee.name : 'Employee record removed' %></span></td>
+            <td><span class="id-code"><%= record.employee ? record.employee.employeeId : '—' %></span></td>
+            <td><%= record.employee && record.employee.department ? record.employee.department.name : '—' %></td>
+            <td><%= record.clockIn.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) %></td>
+            <td><% if (record.clockOut) { %><%= record.clockOut.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) %><% } else { %><span class="status-pill active">On shift</span><% } %></td>
+            <td><%= record.clockOut ? `${((record.clockOut - record.clockIn) / 3600000).toFixed(2)} hrs` : 'In progress' %></td>
+          </tr>
+        <% }) %></tbody>
+      </table></div>
+      <p class="records-caption">Showing the latest <%= records.length %> attendance record<%= records.length === 1 ? '' : 's' %>.</p>
+    <% } else { %>
+      <div class="empty-state"><span class="empty-icon">◷</span><h3>No shifts recorded yet</h3><p>Time-in records will appear here as linked Staff members clock in.</p></div>
+    <% } %>
+  </section>
+<% } else if (employee) { %>
+  <section class="card clock-panel">
+    <div class="clock-panel-copy">
+      <span class="eyebrow">YOUR SHIFT · <%= employee.employeeId %></span>
+      <h2>Hello, <%= employee.name %>.</h2>
+      <% if (openShift) { %>
+        <p class="muted-copy">You're on shift. Clocked in <strong><%= openShift.clockIn.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) %></strong>.</p>
+        <form action="/attendance/clock-out" method="post"><button class="button button-danger" type="submit">Clock out</button></form>
+      <% } else if (employee.status !== 'Active') { %>
+        <p class="muted-copy">Your employee status is <strong><%= employee.status %></strong>. Clock-in is available for Active team members only.</p>
+        <span class="status-pill inactive">Clocking unavailable</span>
+      <% } else { %>
+        <p class="muted-copy">No open shift. Clock in when you begin work.</p>
+        <form action="/attendance/clock-in" method="post"><button class="button button-primary" type="submit">Clock in</button></form>
+      <% } %>
+    </div>
+    <div class="clock-symbol" aria-hidden="true">◷</div>
+  </section>
+  <section class="section-heading attendance-history-heading"><div><span class="eyebrow">YOUR RECENT SHIFTS</span><h2>Attendance history</h2></div></section>
+  <section class="card attendance-card">
+    <% if (records.length) { %>
+      <div class="table-wrap"><table>
+        <thead><tr><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>SHIFT LENGTH</th></tr></thead>
+        <tbody><% records.forEach((record) => { %>
+          <tr><td><%= record.clockIn.toLocaleDateString('en', { dateStyle: 'medium' }) %></td><td><%= record.clockIn.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' }) %></td><td><% if (record.clockOut) { %><%= record.clockOut.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' }) %><% } else { %><span class="status-pill active">On shift</span><% } %></td><td><%= record.clockOut ? `${((record.clockOut - record.clockIn) / 3600000).toFixed(2)} hrs` : 'In progress' %></td></tr>
+        <% }) %></tbody>
+      </table></div>
+    <% } else { %><div class="empty-state"><span class="empty-icon">◷</span><h3>Your attendance history will show up here</h3><p>Clock in to start your first recorded shift.</p></div><% } %>
+  </section>
+<% } else { %>
+  <section class="card"><div class="empty-state"><span class="empty-icon">♙</span><h3>Attendance account not linked</h3><p>This Staff login was created separately and is not connected to a team member. An Admin can add your employee profile and its linked Staff account.</p></div></section>
+<% } %>
+<%- include('../partials/footer') %>

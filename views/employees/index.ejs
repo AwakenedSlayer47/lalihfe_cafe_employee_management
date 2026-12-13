@@ -1,11 +1,11 @@
 <%- include('../partials/header', { title }) %>
 <section class="page-title-row">
   <div><span class="eyebrow accent">OUR PEOPLE, OUR HEART</span><h1>The team <span class="count-badge"><%= employees.length %></span></h1><p class="intro">Every friendly hello starts with the people behind it.</p></div>
-  <a class="button button-primary" href="/employees/new"><span>＋</span> Add team member</a>
+  <% if (currentUser.role === 'admin') { %><a class="button button-primary" href="/employees/new"><span>＋</span> Add team member</a><% } %>
 </section>
 <section class="card filter-card">
   <form class="filter-form" action="/employees" method="get">
-    <label class="search-field"><span>⌕</span><input type="search" name="search" value="<%= filters.search %>" placeholder="Search name, ID, or role..." aria-label="Search employee records"></label>
+    <label class="search-field"><span>⌕</span><input type="search" name="search" value="<%= filters.search %>" placeholder="<%= currentUser.role === 'admin' ? 'Search name, ID, or role...' : 'Search name or role...' %>" aria-label="Search employee records"></label>
     <select name="department" aria-label="Filter by department"><option value="">All departments</option><% departments.forEach((department) => { %><option value="<%= department._id %>" <%= filters.department === department._id.toString() ? 'selected' : '' %>><%= department.name %></option><% }) %></select>
     <select name="status" aria-label="Filter by status"><option value="">All statuses</option><% ['Active', 'On leave', 'Inactive'].forEach((status) => { %><option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option><% }) %></select>
     <button class="button button-soft" type="submit">Filter</button>
@@ -15,11 +15,11 @@
 <section class="card team-card">
   <% if (employees.length) { %>
     <div class="table-wrap"><table>
-      <thead><tr><th>TEAM MEMBER</th><th>EMPLOYEE ID</th><th>ROLE</th><th>DEPARTMENT</th><th>STATUS</th><th>JOINED</th><th></th></tr></thead>
+      <thead><tr><th>TEAM MEMBER</th><% if (currentUser.role === 'admin') { %><th>EMPLOYEE ID</th><% } %><th>ROLE</th><th>DEPARTMENT</th><th>STATUS</th><th>JOINED</th><th></th></tr></thead>
       <tbody><% employees.forEach((employee) => { %>
         <tr>
           <td><a class="person-name" href="/employees/<%= employee._id %>"><span class="person-avatar"><%= employee.name.slice(0, 1).toUpperCase() %></span><%= employee.name %></a></td>
-          <td><span class="id-code"><%= employee.employeeId %></span></td><td><%= employee.jobTitle %></td>
+          <% if (currentUser.role === 'admin') { %><td><span class="id-code"><%= employee.employeeId %></span></td><% } %><td><%= employee.jobTitle %></td>
           <td><span class="department-label"><%= employee.department ? employee.department.name : 'Unassigned' %></span></td>
           <td><span class="status-pill <%= employee.status.toLowerCase().replace(' ', '-') %>"><%= employee.status %></span></td>
           <td><%= employee.startDate.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' }) %></td>

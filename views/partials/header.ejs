@@ -26,6 +26,10 @@
     <nav class="side-nav" aria-label="Main navigation">
       <a href="/dashboard" class="<%= title === 'Dashboard' ? 'active' : '' %>"><span class="nav-icon">⌂</span>Overview</a>
       <a href="/employees" class="<%= ['The team', 'Add team member', 'Edit team member'].includes(title) ? 'active' : '' %>"><span class="nav-icon">♧</span>Our team</a>
+      <a href="/attendance" class="<%= title === 'Time & attendance' ? 'active' : '' %>"><span class="nav-icon">◷</span>Time clock</a>
+      <% if (currentUser && currentUser.role === 'staff') { %>
+        <a href="/my-account" class="<%= title === 'My account' ? 'active' : '' %>"><span class="nav-icon">♙</span>My account</a>
+      <% } %>
       <% if (currentUser && currentUser.role === 'admin') { %>
         <a href="/accounts" class="<%= title === 'Staff accounts' ? 'active' : '' %>"><span class="nav-icon">♙</span>Staff accounts</a>
       <% } %>

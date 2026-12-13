@@ -2,15 +2,14 @@
 <section class="page-title-row"><div><span class="eyebrow accent">A GOOD TEAM STARTS WITH TRUST</span><h1>Staff accounts</h1><p class="intro">Manage who can visit the people desk and what they can do.</p></div></section>
 <section class="account-grid">
   <article class="card account-list-card"><div class="section-heading inline"><div><span class="eyebrow">PORTAL ACCESS</span><h2>People with a key</h2></div><span class="count-badge"><%= accounts.length %></span></div>
-    <div class="account-list"><% accounts.forEach((account) => { %><div class="account-row"><span class="person-avatar"><%= account.username.slice(0, 1).toUpperCase() %></span><div class="account-details"><strong><%= account.username %></strong><small>Added <%= account.createdAt.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' }) %></small></div><span class="role-pill <%= account.role %>"><%= account.role %></span></div><% }) %></div>
+    <div class="account-list"><% accounts.forEach((account) => { %><div class="account-row"><span class="person-avatar"><%= (account.employee ? account.employee.name : account.username).slice(0, 1).toUpperCase() %></span><div class="account-details"><strong><%= account.employee ? account.employee.name : account.role === 'admin' ? 'Administrator' : 'Unlinked Staff account' %></strong><small>Username: <%= account.username %></small></div><span class="role-pill <%= account.role %>"><%= account.role %></span></div><% }) %></div>
   </article>
-  <article class="card add-account-card"><span class="eyebrow">INVITE A TEAMMATE</span><h2>Create an account</h2><p class="muted-copy">Passwords are stored as secure bcrypt hashes. Staff can update employee records; Admins can also remove records and manage accounts.</p>
+  <article class="card add-account-card"><span class="eyebrow">ADMIN ACCESS</span><h2>Create an Admin account</h2><p class="muted-copy">Staff accounts are created automatically with each new team member. Admin passwords are stored as secure bcrypt hashes.</p>
     <% if (error) { %><div class="form-alert" role="alert"><%= error %></div><% } %>
     <form action="/accounts" method="post" class="stack-form">
       <label>Username<input name="username" value="<%= formData.username || '' %>" minlength="3" maxlength="40" required autocomplete="off"></label>
-      <label>Temporary password<input type="password" name="password" minlength="10" required autocomplete="new-password"><small>At least 10 characters. Share it privately.</small></label>
-      <label>Role<select name="role"><option value="staff" <%= formData.role === 'staff' ? 'selected' : '' %>>Staff</option><option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option></select></label>
-      <button class="button button-primary full-button" type="submit">Create account</button>
+      <label>Password<input type="password" name="password" minlength="10" required autocomplete="new-password"><small>Use at least 10 characters.</small></label>
+      <button class="button button-primary full-button" type="submit">Create Admin account</button>
     </form>
   </article>
 </section>
